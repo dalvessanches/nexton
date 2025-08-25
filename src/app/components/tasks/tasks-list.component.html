@@ -1,0 +1,239 @@
+<div class="tasks-container">
+  <!-- Header with title and create button -->
+  <div class="tasks-header">
+    @if (isNotLoading()) {
+      <div>
+        <h1 class="page-title">Tasks</h1>
+        <button mat-raised-button 
+                color="primary" 
+                (click)="openTaskForm()"
+                class="create-button">
+          <mat-icon>add</mat-icon>
+          Create Task
+        </button>
+      </div>
+    } @else {
+      <div class="header-skeleton">
+        <div class="skeleton-title"></div>
+        <div class="skeleton-button"></div>
+      </div>
+    }
+  </div>
+
+  <!-- Filters Section -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      @if (isNotLoading()) {
+        <div class="filters-row">
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Search tasks</mat-label>
+            <input matInput 
+                   [ngModel]="searchTerm()" 
+                   (ngModelChange)="updateSearchTerm($event)"
+                   placeholder="Search by title, description, requester, or assignee"
+                   type="text">
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Status</mat-label>
+            <mat-select [ngModel]="statusFilter()" (ngModelChange)="updateStatusFilter($event)">
+              <mat-option value="">All Statuses</mat-option>
+              <mat-option *ngFor="let status of statusOptions" [value]="status">
+                {{ status | titlecase }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Priority</mat-label>
+            <mat-select [ngModel]="priorityFilter()" (ngModelChange)="updatePriorityFilter($event)">
+              <mat-option value="">All Priorities</mat-option>
+              <mat-option *ngFor="let priority of priorityOptions" [value]="priority">
+                {{ priority | titlecase }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        
+        <!-- Active filters indicator -->
+        @if (hasActiveFilters()) {
+          <div class="active-filters">
+            <span class="filters-label">Active filters:</span>
+            @if (hasSearchTerm()) {
+              <mat-chip class="filter-chip">
+                Search: "{{ searchTerm() }}"
+                <button matChipRemove (click)="updateSearchTerm('')">
+                  <mat-icon>cancel</mat-icon>
+                </button>
+              </mat-chip>
+            }
+            @if (hasStatusFilter()) {
+              <mat-chip class="filter-chip">
+                Status: {{ statusFilter() | titlecase }}
+                <button matChipRemove (click)="updateStatusFilter('')">
+                  <mat-icon>cancel</mat-icon>
+                </button>
+              </mat-chip>
+            }
+            @if (hasPriorityFilter()) {
+              <mat-chip class="filter-chip">
+                Priority: {{ priorityFilter() | titlecase }}
+                <button matChipRemove (click)="updatePriorityFilter('')">
+                  <mat-icon>cancel</mat-icon>
+                </button>
+              </mat-chip>
+            }
+            <button mat-button color="warn" (click)="clearAllFilters()">
+              Clear All
+            </button>
+          </div>
+        }
+      } @else {
+        <div class="filters-row">
+          <div class="skeleton-field search-field"></div>
+          <div class="skeleton-field filter-field"></div>
+          <div class="skeleton-field filter-field"></div>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Tasks Table -->
+  <mat-card class="table-card">
+    <mat-card-content>
+      <div class="table-container">
+        @if (isInitialLoading()) {
+          <div class="loading-container initial-loading">
+            <app-table-skeleton [rows]="5"></app-table-skeleton>
+          </div>
+        } @else if (isRefreshing()) {
+          <div class="loading-container refreshing">
+            <mat-spinner diameter="40"></mat-spinner>
+            <p>Refreshing tasks...</p>
+          </div>
+        } @else {
+          <div>
+            <table mat-table [dataSource]="dataSource" matSort class="tasks-table">
+              <!-- Title Column -->
+              <ng-container matColumnDef="title">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Title </th>
+                <td mat-cell *matCellDef="let task"> 
+                  <div class="task-title">
+                    <span class="title-text" [matTooltip]="task.description">{{ task.title }}</span>
+                    <div class="task-tags" *ngIf="task.tags.length > 0">
+                      <mat-chip *ngFor="let tag of task.tags.slice(0, 2)" 
+                               class="tag-chip" 
+                               [matTooltip]="tag">
+                        {{ tag }}
+                      </mat-chip>
+                      <span *ngIf="task.tags.length > 2" class="more-tags">
+                        +{{ task.tags.length - 2 }}
+                      </span>
+                    </div>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- Status Column -->
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Status </th>
+                <td mat-cell *matCellDef="let task"> 
+                  <mat-chip class="status-chip">
+                    {{ task.status | titlecase }}
+                  </mat-chip>
+                </td>
+              </ng-container>
+
+              <!-- Priority Column -->
+              <ng-container matColumnDef="priority">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Priority </th>
+                <td mat-cell *matCellDef="let task"> 
+                  <mat-chip class="priority-chip">
+                    {{ task.priority | titlecase }}
+                  </mat-chip>
+                </td>
+              </ng-container>
+
+              <!-- Requester Column -->
+              <ng-container matColumnDef="requester">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Requester </th>
+                <td mat-cell *matCellDef="let task"> {{ task.requester }} </td>
+              </ng-container>
+
+              <!-- Assignee Column -->
+              <ng-container matColumnDef="assignee">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Assignee </th>
+                <td mat-cell *matCellDef="let task"> 
+                  {{ task.assignee || '-' }} 
+                </td>
+              </ng-container>
+
+              <!-- Due Date Column -->
+              <ng-container matColumnDef="dueDate">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header> Due Date </th>
+                <td mat-cell *matCellDef="let task"> 
+                  {{ formatDate(task.dueDate) }} 
+                </td>
+              </ng-container>
+
+              <!-- Actions Column -->
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef> Actions </th>
+                <td mat-cell *matCellDef="let task"> 
+                  <button mat-icon-button 
+                          [matMenuTriggerFor]="menu"
+                          class="actions-button"
+                          [attr.aria-label]="'Actions for task: ' + task.title">
+                    <mat-icon>more_vert</mat-icon>
+                  </button>
+                  
+                  <mat-menu #menu="matMenu">
+                    <button mat-menu-item (click)="openTaskForm(task)">
+                      <mat-icon>edit</mat-icon>
+                      <span>Edit</span>
+                    </button>
+                    <button mat-menu-item (click)="deleteTask(task)" class="delete-action">
+                      <mat-icon>delete</mat-icon>
+                      <span>Delete</span>
+                    </button>
+                  </mat-menu>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns;" 
+                  class="task-row"
+                  [attr.aria-label]="'Task: ' + row.title"></tr>
+            </table>
+
+            <!-- Empty State -->
+            @if (isEmptyState()) {
+              <div class="empty-state">
+                <mat-icon class="empty-icon">task_alt</mat-icon>
+                <h3>No tasks found</h3>
+                <p>Try adjusting your filters or create a new task.</p>
+                <button mat-raised-button color="primary" (click)="openTaskForm()">
+                  Create First Task
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Pagination -->
+      @if (shouldShowPagination()) {
+        <mat-paginator 
+          [length]="totalTasks()"
+          [pageSize]="pageSize()"
+          [pageSizeOptions]="pageSizeOptions"
+          [pageIndex]="currentPage()"
+          (page)="onPageChange()"
+          showFirstLastButtons
+          aria-label="Select page of tasks">
+        </mat-paginator>
+      }
+    </mat-card-content>
+  </mat-card>
+</div> 

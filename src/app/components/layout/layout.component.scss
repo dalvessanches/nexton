@@ -1,0 +1,105 @@
+@use '../../../styles/variables.scss' as *;
+
+.toolbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  
+  .menu-button {
+    margin-right: $spacing-md;
+  }
+  
+  .toolbar-title {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-medium;
+  }
+}
+
+.sidenav-container {
+  height: 100vh;
+  margin-top: 64px;
+  
+  @media (max-width: #{$breakpoint-tablet - 1px}) {
+    margin-top: 56px;
+  }
+}
+
+.sidenav {
+  width: 250px;
+  border-right: 1px solid $border-color;
+  
+  @media (max-width: #{$breakpoint-tablet - 1px}) {
+    width: 280px;
+  }
+}
+
+.sidenav-content {
+  background-color: $background-secondary;
+  min-height: calc(100vh - 64px);
+  
+  @media (max-width: #{$breakpoint-tablet - 1px}) {
+    min-height: calc(100vh - 56px);
+  }
+}
+
+.main-content {
+  padding: $spacing-lg;
+  
+  @media (max-width: #{$breakpoint-tablet - 1px}) {
+    padding: $spacing-md;
+  }
+  
+  @media (max-width: $breakpoint-mobile) {
+    padding: $spacing-sm;
+  }
+}
+
+.nav-item {
+  margin: $spacing-xs 0;
+  border-radius: $border-radius-sm;
+  transition: background-color 0.2s ease;
+  
+  &:hover {
+    background-color: rgba($primary-color, 0.04);
+  }
+  
+  &.active-link {
+    background-color: rgba($primary-color, 0.12);
+    color: $primary-color;
+    
+    mat-icon {
+      color: $primary-color;
+    }
+  }
+  
+
+}
+
+.skip-link {
+  &:focus {
+    position: absolute;
+    top: $spacing-md;
+    left: $spacing-md;
+    z-index: 1001;
+  }
+}
+
+.nav-item:focus {
+  outline: 2px solid $primary-color;
+  outline-offset: 2px;
+}
+
+// Responsive adjustments
+@media (max-width: #{$breakpoint-tablet - 1px}) {
+  .sidenav {
+    .mat-mdc-list-item {
+      padding: $spacing-md;
+      
+      .mat-mdc-list-item-icon {
+        margin-right: $spacing-md;
+      }
+    }
+  }
+} 

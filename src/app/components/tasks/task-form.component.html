@@ -1,0 +1,113 @@
+<div class="task-form-container">
+  <h2 mat-dialog-title>
+    <mat-icon>{{ mode === 'create' ? 'add' : 'edit' }}</mat-icon>
+    {{ mode === 'create' ? 'Create New Task' : 'Edit Task' }}
+  </h2>
+
+  <form [formGroup]="taskForm" (ngSubmit)="onSubmit()" class="task-form">
+    <mat-dialog-content class="form-content">
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Title</mat-label>
+          <input matInput formControlName="title" placeholder="Enter task title" required>
+          <mat-error *ngIf="taskForm.get('title')?.hasError('required')">
+            {{ getErrorMessage('title') }}
+          </mat-error>
+          <mat-error *ngIf="taskForm.get('title')?.hasError('minlength')">
+            {{ getErrorMessage('title') }}
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Description</mat-label>
+          <textarea matInput formControlName="description" rows="3" placeholder="Enter task description" required></textarea>
+          <mat-error *ngIf="taskForm.get('description')?.hasError('required')">
+            {{ getErrorMessage('description') }}
+          </mat-error>
+          <mat-error *ngIf="taskForm.get('description')?.hasError('minlength')">
+            {{ getErrorMessage('description') }}
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status" required>
+            <mat-option *ngFor="let status of statusOptions" [value]="status">
+              {{ status | titlecase }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="taskForm.get('status')?.hasError('required')">
+            {{ getErrorMessage('status') }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Priority</mat-label>
+          <mat-select formControlName="priority" required>
+            <mat-option *ngFor="let priority of priorityOptions" [value]="priority">
+              {{ priority | titlecase }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="taskForm.get('priority')?.hasError('required')">
+            {{ getErrorMessage('priority') }}
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Requester</mat-label>
+          <input matInput formControlName="requester" placeholder="Enter requester name" required>
+          <mat-error *ngIf="taskForm.get('requester')?.hasError('required')">
+            {{ getErrorMessage('requester') }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Assignee</mat-label>
+          <input matInput formControlName="assignee" placeholder="Enter assignee name (optional)">
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Due Date</mat-label>
+          <input matInput [matDatepicker]="dueDatePicker" formControlName="dueDate" placeholder="Choose a date (optional)">
+          <mat-datepicker-toggle matSuffix [for]="dueDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #dueDatePicker></mat-datepicker>
+        </mat-form-field>
+
+        <div class="half-width">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Tags</mat-label>
+            <mat-chip-grid #chipGrid>
+              <mat-chip-row *ngFor="let tag of taskForm.get('tags')?.value" 
+                           (removed)="removeTag(tag)">
+                {{ tag }}
+                <button matChipRemove>
+                  <mat-icon>cancel</mat-icon>
+                </button>
+              </mat-chip-row>
+            </mat-chip-grid>
+            <input placeholder="Add tag..."
+                   [matChipInputFor]="chipGrid"
+                   (matChipInputTokenEnd)="addTag($event)">
+          </mat-form-field>
+        </div>
+      </div>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end" class="form-actions">
+      <button mat-button type="button" (click)="onCancel()" [disabled]="loading">
+        Cancel
+      </button>
+      <button mat-raised-button color="primary" type="submit" [disabled]="taskForm.invalid || loading">
+        {{ mode === 'create' ? 'Create' : 'Update' }}
+      </button>
+    </mat-dialog-actions>
+  </form>
+</div> 
